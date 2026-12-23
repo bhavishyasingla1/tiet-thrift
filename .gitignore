@@ -34,3 +34,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Secrets and local settings: never commit these
+.env
+.env.*
+!.env.example
+.dev.vars
+*.key

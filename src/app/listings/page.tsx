@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import { fetchListings } from '@/lib/supabase-client';
 import { Listing } from '@/types';
 
-export default function ListingsPage() {
+function ListingsPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [listings, setListings] = useState<Listing[]>([]);
@@ -327,5 +327,13 @@ export default function ListingsPage() {
         </div>
       </div>
     </>
+  );
+}
+
+export default function ListingsPage() {
+  return (
+    <Suspense>
+      <ListingsPageContent />
+    </Suspense>
   );
 }
