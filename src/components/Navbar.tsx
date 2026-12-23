@@ -7,6 +7,7 @@ import { User } from '@/types';
 
 export default function Navbar() {
   const { user, signOut } = useAuth();
+  const displayName: string = user?.user_metadata?.full_name || user?.email || 'User';
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [userProfile, setUserProfile] = useState<User | null>(
     user ? {
@@ -55,7 +56,7 @@ export default function Navbar() {
                   >
                     <span className="sr-only">Open user menu</span>
                     <div className="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-800 font-medium">
-                      {user.name.charAt(0)}
+                      {displayName.charAt(0)}
                     </div>
                   </button>
                 </div>
@@ -137,11 +138,11 @@ export default function Navbar() {
             <div className="flex items-center px-4">
               <div className="flex-shrink-0">
                 <div className="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-800 font-medium">
-                  {user.name.charAt(0)}
+                  {displayName.charAt(0)}
                 </div>
               </div>
               <div className="ml-3">
-                <div className="text-base font-medium text-gray-800">{user.name}</div>
+                <div className="text-base font-medium text-gray-800">{displayName}</div>
                 <div className="text-sm font-medium text-gray-500">{user.email}</div>
               </div>
             </div>

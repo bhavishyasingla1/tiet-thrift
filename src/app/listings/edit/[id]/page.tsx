@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { use, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/auth-context';
 import Navbar from '@/components/Navbar';
 import { fetchListingById, updateListing, uploadImage } from '@/lib/supabase-client';
 
-export default function EditListingPage({ params }: { params: { id: string } }) {
+export default function EditListingPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const { user, isLoading: authLoading } = useAuth();
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -44,7 +45,7 @@ export default function EditListingPage({ params }: { params: { id: string } }) 
     const fetchListing = async () => {
       try {
         setIsLoading(true);
-        const { data, error } = await fetchListingById(params.id);
+        const { data, error } = await fetchListingById(id);
         
         if (error) {
           throw new Error(`Failed to fetch listing: ${error.message}`);
@@ -80,7 +81,7 @@ export default function EditListingPage({ params }: { params: { id: string } }) 
     if (user) {
       fetchListing();
     }
-  }, [user, authLoading, router, params.id]);
+  }, [user, authLoading, router, id]);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
@@ -185,7 +186,7 @@ export default function EditListingPage({ params }: { params: { id: string } }) 
         .slice(0, 5); // Limit to 5 tags
       
       // Update listing in Supabase
-      const { data, error: listingError } = await updateListing(params.id, {
+      const { data, error: listingError } = await updateListing(id, {
         title,
         description,
         price: Number(price),
@@ -200,7 +201,7 @@ export default function EditListingPage({ params }: { params: { id: string } }) 
       }
       
       // Redirect to the listing page
-      router.push(`/listings/${params.id}`);
+      router.push(`/listings/${id}`);
       
     } catch (err) {
       setError('An error occurred while updating your listing. Please try again.');
@@ -439,7 +440,7 @@ export default function EditListingPage({ params }: { params: { id: string } }) 
                 <div className="flex items-center justify-end gap-x-6 border-t border-gray-900/10 px-4 py-4 sm:px-8">
                   <button
                     type="button"
-                    onClick={() => router.push(`/listings/${params.id}`)}
+                    onClick={() => router.push(`/listings/${id}`)}
                     className="text-sm font-semibold leading-6 text-gray-900"
                   >
                     Cancel
