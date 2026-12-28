@@ -13,7 +13,8 @@ function ListingsPageContent() {
   const [listings, setListings] = useState<Listing[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+  const [retryCount, setRetryCount] = useState(0);
+
   // Search and filter state
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
@@ -51,35 +52,32 @@ function ListingsPageContent() {
     setMaxPrice(initialMaxPrice);
     setSelectedTags(initialTags);
     
-    // Fetch listings with initial filters
-    fetchFilteredListings({
-      search: initialSearch,
-      category: initialCategory,
-      minPrice: initialMinPrice ? parseInt(initialMinPrice) : undefined,
-      maxPrice: initialMaxPrice ? parseInt(initialMaxPrice) : undefined,
-      tags: initialTags,
-    });
-  }, [searchParams]);
-
-  const fetchFilteredListings = async (filters: any) => {
-    try {
+    let cancelled = false;
+    async function loadListings() {
       setIsLoading(true);
       setError(null);
-      
-      const { data, error } = await fetchListings(filters);
-      
-      if (error) {
-        throw new Error(`Failed to fetch listings: ${error.message}`);
+      try {
+        const { data, error } = await fetchListings({
+          search: initialSearch,
+          category: initialCategory,
+          minPrice: initialMinPrice ? parseInt(initialMinPrice) : undefined,
+          maxPrice: initialMaxPrice ? parseInt(initialMaxPrice) : undefined,
+          tags: initialTags,
+        });
+        if (cancelled) return;
+        if (error) throw error;
+        setListings(data || []);
+      } catch (err) {
+        if (cancelled) return;
+        console.error(err);
+        setError('Failed to load listings.');
+      } finally {
+        if (!cancelled) setIsLoading(false);
       }
-      
-      setListings(data || []);
-    } catch (err) {
-      console.error(err);
-      setError('Failed to load listings. Please try again.');
-    } finally {
-      setIsLoading(false);
     }
-  };
+    void loadListings();
+    return () => { cancelled = true; };
+  }, [searchParams, retryCount]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -248,12 +246,15 @@ function ListingsPageContent() {
               </div>
 
               {isLoading ? (
-                <div className="flex justify-center items-center h-64">
+                <div role="status" aria-label="Loading listings" className="flex justify-center items-center h-64">
                   <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-500"></div>
                 </div>
               ) : error ? (
                 <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded relative" role="alert">
                   <span className="block sm:inline">{error}</span>
+                  <button type="button" className="ml-3 font-semibold underline" onClick={() => setRetryCount(n => n + 1)}>
+                    Retry
+                  </button>
                 </div>
               ) : listings.length === 0 ? (
                 <div className="text-center py-12 bg-gray-50 rounded-lg">
