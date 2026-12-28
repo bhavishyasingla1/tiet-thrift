@@ -57,7 +57,7 @@ export const fetchListings = async (filters?: any) => {
   let query = supabase
     .from('listings')
     .select('*')
-    .lt('expires_at', new Date().toISOString());
+    .gt('expires_at', new Date().toISOString());
   
   if (filters?.category) {
     query = query.eq('category', filters.category);
