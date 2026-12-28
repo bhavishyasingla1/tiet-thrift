@@ -27,9 +27,17 @@ npm install
 cp .env.example .env.local
 ```
 
-1. Put your Supabase URL and anon key in `.env.local`. This file is ignored by git, so your keys stay private.
+1. Put your Supabase URL and anon key in `.env.local`. Git ignores this file, but the browser can see the public client values. Never put a service-role key in the client configuration.
 2. Run [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL editor to make the tables.
 3. Start it with `npm run dev` and open `http://localhost:3000`.
+
+## Check the Supabase setup
+
+Use a fresh development project for the first run. [The schema](supabase/schema.sql) creates the `profiles` and `listings` tables, a sign-up trigger and a public `listing-images` bucket. Running it twice can hit objects that already exist.
+
+1. If login works but the dashboard is empty, confirm the app points at the same project where you ran the schema. Check whether the test account has a profile row.
+2. Create a sample listing with a non-sensitive photo. Check that the listing appears in search and on your dashboard, then edit its price and confirm the change in both places.
+3. If text saves but the photo fails, check the bucket and upload policy. The first folder in the upload path must match the signed-in user's ID.
 
 ## Built with
 
